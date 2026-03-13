@@ -2,6 +2,24 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { motion, Variants } from "framer-motion";
+
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.15, delayChildren: 0.1 }
+  }
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { 
+    opacity: 1, 
+    y: 0, 
+    transition: { duration: 0.6, ease: "easeOut" } 
+  }
+};
 
 export default function Page() {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -77,9 +95,9 @@ export default function Page() {
     <main className="min-h-screen">
       {/* 1. NAVBAR */}
       <nav className="fixed top-0 w-full bg-[#F5F5F5]/90 backdrop-blur-md z-50 border-b border-[#D9D9D9]">
-        <div className="max-w-[1400px] mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="text-xl font-bold tracking-widest text-[#404040]">
-            STOLBAU
+        <div className="max-w-[1400px] mx-auto px-6 py-5 flex items-center justify-between">
+          <Link href="/" className="flex items-center">
+            <img src="/pictures/logo2.svg" alt="STOLBAU" className="h-[10px] md:h-[12px] w-auto object-contain" />
           </Link>
           <div className="hidden md:flex items-center gap-8 font-medium">
             <Link href="#sluzby" className="hover:opacity-70 transition-opacity">Služby</Link>
@@ -94,7 +112,13 @@ export default function Page() {
       </nav>
 
       {/* 2. SLIDER HERO SECTION */}
-      <section className="pt-24 md:pt-28 px-6">
+      <motion.section 
+        className="pt-24 md:pt-28 px-6"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
         <div className="relative w-full max-w-[1400px] mx-auto h-[calc(100vh-6rem)] min-h-[600px] max-h-[900px] rounded-[40px] overflow-hidden mt-4 bg-[#131313]">
           
           {/* Background Images Stacked with True Crossfade and Ken Burns Effect */}
@@ -221,40 +245,66 @@ export default function Page() {
 
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 3. SERVICES GRID */}
-      <section id="sluzby" className="px-6 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-12 max-w-[1400px] mx-auto">
+      <motion.section 
+        id="sluzby" className="px-6 relative z-10"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-12 max-w-[1400px] mx-auto"
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
+        >
           {/* Service 1 */}
-          <div className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
+          <motion.div 
+            variants={itemVariants}
+            className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
             <img src="/SVG/01.svg.svg" alt="Komerční budovy" className="h-16 w-auto mb-6" />
             <h3 className="text-xl font-bold mb-3">Komerční budovy</h3>
             <p className="opacity-70 leading-relaxed text-sm font-light">Moderní kanceláře a obchodní centra navržená pro efektivitu a reprezentaci.</p>
-          </div>
+          </motion.div>
           {/* Service 2 */}
-          <div className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
+          <motion.div 
+            variants={itemVariants}
+            className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
             <img src="/SVG/02.svg.svg" alt="Rodinné domy" className="h-16 w-auto mb-6" />
             <h3 className="text-xl font-bold mb-3">Rodinné domy</h3>
             <p className="opacity-70 leading-relaxed text-sm font-light">Nadčasové bydlení s důrazem na detail, udržitelnost a maximální komfort.</p>
-          </div>
+          </motion.div>
           {/* Service 3 */}
-          <div className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
+          <motion.div 
+            variants={itemVariants}
+            className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
             <img src="/SVG/03.svg.svg" alt="Penthous" className="h-16 w-auto mb-6" />
             <h3 className="text-xl font-bold mb-3">Penthous</h3>
             <p className="opacity-70 leading-relaxed text-sm font-light">Ekologické a rychlé stavby s perfektními tepelně izolačními vlastnostmi.</p>
-          </div>
+          </motion.div>
           {/* Service 4 */}
-          <div className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
+          <motion.div 
+            variants={itemVariants}
+            className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
             <img src="/SVG/04.svg.svg" alt="Státní zakázky" className="h-16 w-auto mb-6" />
             <h3 className="text-xl font-bold mb-3">Státní zakázky</h3>
             <p className="opacity-70 leading-relaxed text-sm font-light">Komplexní architektonické studie a projekty od prvního náčrtu po realizaci.</p>
-          </div>
-        </div>
-      </section>
+          </motion.div>
+        </motion.div>
+      </motion.section>
 
       {/* 4. ABOUT SECTION */}
-      <section id="o-nas" className="w-full bg-[#E5E5E5] py-20 mt-10">
+      <motion.section 
+        id="o-nas" className="w-full bg-[#E5E5E5] py-20 mt-10"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
         <div className="max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row items-center gap-16 md:gap-24">
           <div className="flex-1">
             <h2 className="text-4xl md:text-5xl lg:text-5xl font-bold leading-tight text-left text-[#404040]">
@@ -274,10 +324,16 @@ export default function Page() {
             </Link>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 5. BENTO GALLERY */}
-      <section className="px-6">
+      <motion.section 
+        className="px-6"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
         <div className="h-[calc(100vh-6rem)] min-h-[600px] max-h-[900px] max-w-[1400px] mx-auto mt-16">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
             
@@ -332,13 +388,25 @@ export default function Page() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 6. FAQ SECTION */}
-      <section id="faq" className="px-6">
+      <motion.section 
+        id="faq" className="px-6"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
         <div className="bg-[#F5F5F5] rounded-[40px] p-12 md:p-16 max-w-[1400px] mx-auto mt-16">
           <h2 className="text-3xl md:text-5xl font-light text-left">Nejčastější otázky a odpovědi</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 mt-12 items-start">
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 mt-12 items-start"
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+          >
             {[
               { q: "Jak dlouho trvá průměrný projekt?", a: "Každý projekt je individuální. Návrh trvá několik týdnů, stavba pak od měsíce do roku." },
               { q: "Zajišťujete i stavební povolení?", a: "Ano, nabízíme kompletní inženýring včetně komunikace s úřady." },
@@ -347,7 +415,11 @@ export default function Page() {
               { q: "Jaké materiály při stavbě používáte?", a: "Zakládáme si na kvalitních a udržitelných materiálech, které zaručují dlouhou životnost." },
               { q: "Poskytujete záruku na provedené práce?", a: "Na veškeré naše stavební práce i použitý materiál poskytujeme nadstandardní záruky." },
             ].map((faq, i) => (
-              <details key={i} className="group border-b border-[#D9D9D9] pb-4 marker:content-[''] bg-transparent">
+              <motion.details 
+                key={i} 
+                variants={itemVariants}
+                className="group border-b border-[#D9D9D9] pb-4 marker:content-[''] bg-transparent"
+              >
                 <summary className="flex justify-between items-center outline-none cursor-pointer py-2">
                   <h3 className="text-lg font-bold group-hover:opacity-70 transition-opacity">{faq.q}</h3>
                   <span className="text-[#404040] group-open:rotate-180 transition-transform font-bold text-xl ml-4">▼</span>
@@ -355,14 +427,20 @@ export default function Page() {
                 <div className="pt-2 pb-2 opacity-70 leading-relaxed font-medium">
                   {faq.a}
                 </div>
-              </details>
+              </motion.details>
             ))}
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 7. PROCESS / TIMELINE */}
-      <section id="postup" className="px-6">
+      <motion.section 
+        id="postup" className="px-6"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
         <div className="bg-[#F5F5F5] rounded-[40px] p-10 md:p-16 max-w-[1400px] mx-auto mt-8 h-[calc(100vh-6rem)] min-h-[650px] max-h-[850px] flex flex-col">
           <h2 className="text-4xl md:text-5xl font-light text-left mb-6 md:mb-0">Postup naší spolupráce</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-12 flex-1 min-h-0 h-full">
@@ -413,10 +491,16 @@ export default function Page() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 8. TESTIMONIALS / CARDS */}
-      <section className="bg-[#E5E5E5] py-24 w-full mt-16">
+      <motion.section 
+        className="bg-[#E5E5E5] py-24 w-full mt-16"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
         <div className="max-w-[1400px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
           {/* Left Text */}
@@ -475,10 +559,16 @@ export default function Page() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 9. FOOTER */}
-      <footer id="kontakt" className="pt-24 pb-12 px-6 border-t border-[#D9D9D9]">
+      <motion.footer 
+        id="kontakt" className="pt-24 pb-12 px-6 border-t border-[#D9D9D9]"
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
         <div className="max-w-[1400px] mx-auto flex flex-col lg:flex-row justify-between gap-12">
           <div className="flex flex-col gap-4">
             <div className="text-3xl font-bold tracking-widest text-[#404040]">STOLBAU</div>
@@ -511,7 +601,7 @@ export default function Page() {
             <Link href="#" className="hover:opacity-100 transition-opacity">LinkedIn</Link>
           </div>
         </div>
-      </footer>
+      </motion.footer>
     </main>
   );
 }
