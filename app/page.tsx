@@ -1,0 +1,517 @@
+"use client";
+
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+
+export default function Page() {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [prevSlide, setPrevSlide] = useState(-1);
+  const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const [activeProcess, setActiveProcess] = useState<number | null>(0);
+  const [parallaxPos, setParallaxPos] = useState({ x: 0, y: 0 });
+  const processImageRef = useRef<HTMLDivElement>(null);
+
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [isCarouselHovered, setIsCarouselHovered] = useState(false);
+
+  // Auto-scroll logic for testimonials
+  const exactScrollLeft = useRef(0);
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    
+    // sync exact ref with actual scroll position on mount/resume
+    exactScrollLeft.current = carousel.scrollLeft;
+    
+    let animationId: number;
+    const scroll = () => {
+      if (!isCarouselHovered) {
+        exactScrollLeft.current += 0.25; // Store precise float value
+        carousel.scrollLeft = exactScrollLeft.current; // Browser rounds this under the hood
+        
+        // Loop back to start if it hits the end
+        if (carousel.scrollLeft >= carousel.scrollWidth - carousel.clientWidth - 1) {
+          carousel.scrollLeft = 0;
+          exactScrollLeft.current = 0;
+        }
+      }
+      animationId = requestAnimationFrame(scroll);
+    };
+    animationId = requestAnimationFrame(scroll);
+    return () => cancelAnimationFrame(animationId);
+  }, [isCarouselHovered]);
+
+  const slides = [
+    {
+      image: "/pictures/hero_main.png",
+      tag: "Stavební společnost",
+      headline: "měníme vize na\nskutečnost.",
+      subText: "Stavební společnost specializující se na rekonstrukce",
+    },
+    {
+      image: "/pictures/hero_main2.png",
+      tag: "Architektura a design",
+      headline: "tvoříme moderní\ndomovy.",
+      subText: "Spojujeme precizní řemeslo s moderními technologiemi",
+    },
+    {
+      image: "/pictures/hero_main3.png",
+      tag: "Kompletní realizace",
+      headline: "design bez\nkompromisů.",
+      subText: "Od prvního návrhu až po předání klíčů",
+    },
+  ];
+
+  const menuItems = ["Interiéry", "Exteriéry", "Rekonstrukce"];
+
+  // Auto-advance slider
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPrevSlide(currentSlide);
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [currentSlide, slides.length]);
+
+  return (
+    <main className="min-h-screen">
+      {/* 1. NAVBAR */}
+      <nav className="fixed top-0 w-full bg-[#F5F5F5]/90 backdrop-blur-md z-50 border-b border-[#D9D9D9]">
+        <div className="max-w-[1400px] mx-auto px-6 h-20 flex items-center justify-between">
+          <Link href="/" className="text-xl font-bold tracking-widest text-[#404040]">
+            STOLBAU
+          </Link>
+          <div className="hidden md:flex items-center gap-8 font-medium">
+            <Link href="#sluzby" className="hover:opacity-70 transition-opacity">Služby</Link>
+            <Link href="#o-nas" className="hover:opacity-70 transition-opacity">O nás</Link>
+            <Link href="#postup" className="hover:opacity-70 transition-opacity">Postup</Link>
+            <Link href="#faq" className="hover:opacity-70 transition-opacity">FAQ</Link>
+          </div>
+          <Link href="#kontakt" className="px-6 py-2.5 bg-[#404040] text-[#F5F5F5] rounded-full font-bold hover:bg-[#404040]/90 transition-all">
+            Kontakt
+          </Link>
+        </div>
+      </nav>
+
+      {/* 2. SLIDER HERO SECTION */}
+      <section className="pt-24 md:pt-28 px-6">
+        <div className="relative w-full max-w-[1400px] mx-auto h-[calc(100vh-6rem)] min-h-[600px] max-h-[900px] rounded-[40px] overflow-hidden mt-4 bg-[#131313]">
+          
+          {/* Background Images Stacked with True Crossfade and Ken Burns Effect */}
+          {slides.map((slide, index) => {
+             const isActive = currentSlide === index;
+             const isPrev = prevSlide === index;
+             return (
+              <img 
+                key={index}
+                src={slide.image}
+                alt={`Slide ${index + 1}`}
+                className={`absolute inset-0 w-full h-full object-cover origin-center z-0 transition-opacity duration-[1500ms] ease-in-out
+                  ${isActive ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
+                `}
+                style={{
+                  transform: isActive || isPrev ? "scale(1.1)" : "scale(1)",
+                  transition: isActive 
+                    ? "transform 10000ms linear, opacity 1500ms ease-in-out" 
+                    : isPrev 
+                      ? "transform 10000ms linear, opacity 1500ms ease-in-out" 
+                      : "transform 0ms linear, opacity 1500ms ease-in-out"
+                }}
+              />
+            );
+          })}
+
+          {/* Gradient Overlay must be z-10 over the z-0 images */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#131313] to-[#4C4C4C]/40 z-10 pointer-events-none"></div>
+          
+          {/* Main Hero Content (z-20) */}
+          <div className="relative z-20 flex flex-col justify-center items-start h-full p-8 md:p-16 lg:p-24 w-full text-left pointer-events-none">
+            
+            <div className="w-full max-w-3xl pl-4 md:pl-8 border-l border-[#F5F5F5]/30">
+              
+              {/* Smooth Text Crossfade Container */}
+              <div className="relative w-full h-[280px] md:h-[350px]">
+                {slides.map((slide, index) => (
+                  <div 
+                    key={`text-${index}`}
+                    className={`absolute top-0 left-0 w-full flex flex-col items-start transition-opacity duration-1000 ease-in-out
+                      ${currentSlide === index ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
+                    `}
+                  >
+                    <p className="text-[#F5F5F5]/70 text-sm md:text-base tracking-widest uppercase mb-4 font-light">
+                      {slide.tag}
+                    </p>
+                    <h1 className="text-5xl md:text-6xl lg:text-[80px] font-light text-[#F5F5F5] leading-[1.05] tracking-tight mb-8 whitespace-pre-line text-left">
+                      {slide.headline}
+                    </h1>
+                    <p className="text-lg md:text-xl text-[#F5F5F5]/80 max-w-xl mb-12 font-light text-left">
+                      {slide.subText}
+                    </p>
+                    
+                    {/* Glassmorphism CTA Button */}
+                    <Link href="#o-nas" className="group inline-flex items-center justify-between gap-6 px-1 py-1 pl-8 bg-white/20 backdrop-blur-sm border border-white/20 rounded-full hover:bg-white/30 transition-all shadow-lg text-[#F5F5F5]">
+                      <span className="font-light tracking-wide uppercase text-sm">zjistit více</span>
+                      <div className="w-12 h-12 bg-[#D9D9D9] rounded-full flex items-center justify-center text-[#404040] group-hover:scale-105 transition-transform">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                      </div>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+
+            </div>
+
+            {/* Bottom Left Square Indicators */}
+            <div className="absolute bottom-12 left-8 md:left-16 lg:left-24 flex items-start justify-start gap-4 pointer-events-auto">
+              {slides.map((_, index) => (
+                <button 
+                  key={`dot-${index}`}
+                  onClick={() => setCurrentSlide(index)}
+                  className={`transition-all duration-500 rounded-sm
+                    ${currentSlide === index ? "w-6 h-6 bg-white border-2 border-white" : "w-4 h-4 border border-white/70 hover:border-white"}
+                  `}
+                  aria-label={`Go to slide ${index + 1}`}
+                />
+              ))}
+            </div>
+            
+            {/* Stable Accordion Hover Menu on Right */}
+            <div 
+              className="absolute right-8 md:right-12 lg:right-16 top-1/2 -translate-y-1/2 pointer-events-auto" 
+              onMouseLeave={() => setHoveredMenu(null)}
+            >
+              <div className="flex flex-col gap-10 text-right items-end w-fit ml-auto">
+                {menuItems.map((item) => {
+                  const isHovered = hoveredMenu === item;
+                  const isAnyHovered = hoveredMenu !== null;
+                  const showCurrent = isHovered || !isAnyHovered;
+
+                  return (
+                    <div 
+                      key={item} 
+                      className={`flex flex-col items-end w-fit ml-auto transition-opacity duration-500
+                        ${showCurrent ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}
+                      `}
+                      onMouseEnter={() => setHoveredMenu(item)}
+                    >
+                       <div className="flex items-center gap-4 cursor-pointer w-fit">
+                         <span className={`text-sm uppercase tracking-widest font-light py-2 transition-colors duration-300
+                            ${isHovered ? "text-gray-300" : "text-[#F5F5F5]"}
+                         `}>
+                            {item}
+                         </span>
+                         <div className={`h-[1px] transition-all duration-300 bg-white ${isHovered ? "w-16 opacity-50" : "w-8 opacity-100"}`}></div>
+                       </div>
+                       
+                       {/* Accordion Sub-items Menu */}
+                       <div 
+                         className={`flex flex-col gap-3 items-end overflow-hidden transition-all duration-500 ease-in-out w-fit
+                           ${isHovered ? "max-h-40 opacity-100 mt-2" : "max-h-0 opacity-0 mt-0"}
+                         `}
+                       >
+                         <Link href="#" className="text-[#F5F5F5] text-sm font-light italic hover:opacity-70 transition-opacity w-fit ml-auto pr-12">ukázky.</Link>
+                         <Link href="#" className="text-[#F5F5F5] text-sm font-light italic hover:opacity-70 transition-opacity w-fit ml-auto pr-12">proces.</Link>
+                         <Link href="#" className="text-[#F5F5F5] text-sm font-light italic hover:opacity-70 transition-opacity w-fit ml-auto pr-12">poptat.</Link>
+                       </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* 3. SERVICES GRID */}
+      <section id="sluzby" className="px-6 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-12 max-w-[1400px] mx-auto">
+          {/* Service 1 */}
+          <div className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
+            <img src="/SVG/01.svg.svg" alt="Komerční budovy" className="h-16 w-auto mb-6" />
+            <h3 className="text-xl font-bold mb-3">Komerční budovy</h3>
+            <p className="opacity-70 leading-relaxed text-sm font-light">Moderní kanceláře a obchodní centra navržená pro efektivitu a reprezentaci.</p>
+          </div>
+          {/* Service 2 */}
+          <div className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
+            <img src="/SVG/02.svg.svg" alt="Rodinné domy" className="h-16 w-auto mb-6" />
+            <h3 className="text-xl font-bold mb-3">Rodinné domy</h3>
+            <p className="opacity-70 leading-relaxed text-sm font-light">Nadčasové bydlení s důrazem na detail, udržitelnost a maximální komfort.</p>
+          </div>
+          {/* Service 3 */}
+          <div className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
+            <img src="/SVG/03.svg.svg" alt="Penthous" className="h-16 w-auto mb-6" />
+            <h3 className="text-xl font-bold mb-3">Penthous</h3>
+            <p className="opacity-70 leading-relaxed text-sm font-light">Ekologické a rychlé stavby s perfektními tepelně izolačními vlastnostmi.</p>
+          </div>
+          {/* Service 4 */}
+          <div className="bg-transparent p-6 rounded-3xl transition-all duration-300 ease-in-out border border-transparent hover:bg-white hover:shadow-xl hover:border-[#D9D9D9]/50 hover:-translate-y-1 flex flex-col items-start text-left">
+            <img src="/SVG/04.svg.svg" alt="Státní zakázky" className="h-16 w-auto mb-6" />
+            <h3 className="text-xl font-bold mb-3">Státní zakázky</h3>
+            <p className="opacity-70 leading-relaxed text-sm font-light">Komplexní architektonické studie a projekty od prvního náčrtu po realizaci.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. ABOUT SECTION */}
+      <section id="o-nas" className="w-full bg-[#E5E5E5] py-20 mt-10">
+        <div className="max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row items-center gap-16 md:gap-24">
+          <div className="flex-1">
+            <h2 className="text-4xl md:text-5xl lg:text-5xl font-bold leading-tight text-left text-[#404040]">
+              Tvoříme domovy,<br/> ve kterých je radost žít.
+            </h2>
+          </div>
+          <div className="flex-1 flex flex-col items-start text-left">
+            <p className="text-lg opacity-80 leading-relaxed mb-10 font-light text-[#404040]">
+              Spojujeme precizní řemeslo s moderními technologiemi a udržitelným designem. Naším cílem je, aby se váš sen o dokonalém domově stal skutečností. Pomáháme vám na každém kroku, od první skici až po předání klíčů, abychom společně vytvořili prostor, který bude odrážet vaši osobnost, potřeby a hodnoty.
+            </p>
+            {/* Custom Pill Button with inner circle */}
+            <Link href="#kontakt" className="group inline-flex items-center justify-between gap-6 px-1.5 py-1.5 pl-8 bg-[#404040] rounded-full hover:bg-[#404040]/90 transition-all shadow-md text-[#F5F5F5]">
+              <span className="font-bold tracking-wide text-sm">zjistit více.</span>
+              <div className="w-10 h-10 bg-[#D9D9D9] rounded-full flex items-center justify-center text-[#404040] group-hover:scale-105 transition-transform">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </div>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. BENTO GALLERY */}
+      <section className="px-6">
+        <div className="h-[calc(100vh-6rem)] min-h-[600px] max-h-[900px] max-w-[1400px] mx-auto mt-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+            
+            {/* Left large image - spans 1 columns md, but it's a 2-col grid */}
+            <div className="h-full relative rounded-[40px] overflow-hidden group">
+              <img src="/pictures/gallery_large.png" alt="Nemovitost N.1" className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-700 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-[#767676]/30 z-10 pointer-events-none"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#131313]/80 via-[#131313]/40 to-transparent z-10 pointer-events-none"></div>
+              {/* Corner UI */}
+              <div className="absolute bottom-8 left-8 text-left z-20">
+                <div className="text-[#F5F5F5] font-light text-2xl tracking-wide drop-shadow-md">Nemovitost N.1</div>
+                <p className="text-sm font-light text-[#D9D9D9] mt-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+              </div>
+              <div className="absolute top-8 right-8 z-20 w-12 h-12 bg-white rounded-full flex items-center justify-center text-[#404040] shadow-lg hover:scale-110 transition-transform cursor-pointer">
+                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </div>
+            </div>
+
+            {/* Right column - stacked images */}
+            <div className="h-full flex flex-col gap-4">
+              
+              {/* Top Right Image - 65% height */}
+              <div className="relative w-full h-[65%] rounded-[40px] overflow-hidden group">
+                 <img src="/pictures/gallery_small_top.png" alt="Penthous L.3" className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-700 group-hover:scale-105" />
+                 <div className="absolute inset-0 bg-[#767676]/30 z-10 pointer-events-none"></div>
+                 <div className="absolute inset-0 bg-gradient-to-t from-[#131313]/80 via-[#131313]/40 to-transparent z-10 pointer-events-none"></div>
+                 {/* Corner UI */}
+                 <div className="absolute bottom-8 left-8 text-left z-20">
+                  <div className="text-[#F5F5F5] font-light text-xl tracking-wide drop-shadow-md">Penthous L.3</div>
+                  <p className="text-sm font-light text-[#D9D9D9] mt-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                 </div>
+                 <div className="absolute top-8 right-8 z-20 w-12 h-12 bg-white rounded-full flex items-center justify-center text-[#404040] shadow-lg hover:scale-110 transition-transform cursor-pointer">
+                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                 </div>
+              </div>
+              
+              {/* Bottom Right Image - 35% height */}
+              <div className="relative w-full h-[35%] rounded-[40px] overflow-hidden group">
+                  <img src="/pictures/gallery_small_bottom.png" alt="Vila B.7" className="absolute inset-0 w-full h-full object-cover z-0 transition-transform duration-700 group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-[#767676]/30 z-10 pointer-events-none"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#131313]/80 via-[#131313]/40 to-transparent z-10 pointer-events-none"></div>
+                  {/* Corner UI */}
+                  <div className="absolute bottom-8 left-8 text-left z-20">
+                    <div className="text-[#F5F5F5] font-light text-xl tracking-wide drop-shadow-md">Vila B.7</div>
+                    <p className="text-sm font-light text-[#D9D9D9] mt-2">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                  </div>
+                  <div className="absolute top-8 right-8 z-20 w-12 h-12 bg-white rounded-full flex items-center justify-center text-[#404040] shadow-lg hover:scale-110 transition-transform cursor-pointer">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                  </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. FAQ SECTION */}
+      <section id="faq" className="px-6">
+        <div className="bg-[#F5F5F5] rounded-[40px] p-12 md:p-16 max-w-[1400px] mx-auto mt-16">
+          <h2 className="text-3xl md:text-5xl font-light text-left">Nejčastější otázky a odpovědi</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 mt-12 items-start">
+            {[
+              { q: "Jak dlouho trvá průměrný projekt?", a: "Každý projekt je individuální. Návrh trvá několik týdnů, stavba pak od měsíce do roku." },
+              { q: "Zajišťujete i stavební povolení?", a: "Ano, nabízíme kompletní inženýring včetně komunikace s úřady." },
+              { q: "Kde působíte?", a: "Převážně v ČR a na Slovensku." },
+              { q: "Lze domluvit nezávaznou schůzku?", a: "Určitě. Úvodní konzultace je vždy zdarma." },
+              { q: "Jaké materiály při stavbě používáte?", a: "Zakládáme si na kvalitních a udržitelných materiálech, které zaručují dlouhou životnost." },
+              { q: "Poskytujete záruku na provedené práce?", a: "Na veškeré naše stavební práce i použitý materiál poskytujeme nadstandardní záruky." },
+            ].map((faq, i) => (
+              <details key={i} className="group border-b border-[#D9D9D9] pb-4 marker:content-[''] bg-transparent">
+                <summary className="flex justify-between items-center outline-none cursor-pointer py-2">
+                  <h3 className="text-lg font-bold group-hover:opacity-70 transition-opacity">{faq.q}</h3>
+                  <span className="text-[#404040] group-open:rotate-180 transition-transform font-bold text-xl ml-4">▼</span>
+                </summary>
+                <div className="pt-2 pb-2 opacity-70 leading-relaxed font-medium">
+                  {faq.a}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. PROCESS / TIMELINE */}
+      <section id="postup" className="px-6">
+        <div className="bg-[#F5F5F5] rounded-[40px] p-10 md:p-16 max-w-[1400px] mx-auto mt-8 h-[calc(100vh-6rem)] min-h-[650px] max-h-[850px] flex flex-col">
+          <h2 className="text-4xl md:text-5xl font-light text-left mb-6 md:mb-0">Postup naší spolupráce</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-12 flex-1 min-h-0 h-full">
+            {/* Left: Interactive Accordion List */}
+            <div className="flex flex-col gap-6 justify-center h-full overflow-hidden pr-4">
+              {[
+                { num: "1", title: "Konzultace", desc: "Pochopíme vaše osobní i prostorové potřeby a společně definujeme vizi vašeho budoucího domova nebo projektu. Úvodní schůzka je nezávazná a klíčová pro správný směr." },
+                { num: "2", title: "Návrh a studie", desc: "Naši zkušení architekti přetaví vaše představy do vizuálně poutavého konceptu s využitím pokročilých 3D modelů. Ladíme každý detail k dokonalosti." },
+                { num: "3", title: "Projekt", desc: "Kompletně připravíme precizní projektovou a realizační dokumentaci. Vyřídíme za vás všechna potřebná stavební povolení a komunikaci s úřady." },
+                { num: "4", title: "Realizace", desc: "Stavbu vedeme pod přísným dohledem kvalitního stavebního dozoru. Dodržujeme všechny termíny a předáváme vám hotové dílo bez stresu." },
+              ].map((step, i) => {
+                const isActive = activeProcess === i;
+                return (
+                  <div key={i} className="flex items-start gap-6 cursor-pointer group shrink-0" onClick={() => setActiveProcess(isActive ? null : i)}>
+                    <div className={`w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 text-lg font-bold transition-colors duration-300 ${isActive ? 'border-[#404040] text-[#404040]' : 'border-[#D9D9D9] text-[#D9D9D9] group-hover:border-[#404040]/50 group-hover:text-[#404040]/50'}`}>
+                      {step.num}
+                    </div>
+                    <div className="pt-1 w-full border-b border-[#D9D9D9] pb-6">
+                      <h3 className={`text-2xl font-bold transition-colors duration-300 ${isActive ? 'text-[#404040]' : 'text-[#404040]/50 group-hover:text-[#404040]/80'}`}>{step.title}</h3>
+                      <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isActive ? 'max-h-40 opacity-70 mt-3' : 'max-h-0 opacity-0 mt-0'}`}>
+                        <p className="leading-relaxed font-medium">{step.desc}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            
+            {/* Right: Portrait Image Box */}
+            <div 
+              ref={processImageRef}
+              className="relative w-full h-[400px] md:h-full rounded-[40px] overflow-hidden group"
+              onMouseMove={(e) => {
+                if (!processImageRef.current) return;
+                const rect = processImageRef.current.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                setParallaxPos({ x, y });
+              }}
+              onMouseLeave={() => setParallaxPos({ x: 0, y: 0 })}
+            >
+                <img 
+                  src="/pictures/process_main.png" 
+                  alt="Postup spolupráce" 
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out" 
+                  style={{ transform: `scale(1.1) translate(${parallaxPos.x * -20}px, ${parallaxPos.y * -20}px)` }}
+                />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. TESTIMONIALS / CARDS */}
+      <section className="bg-[#E5E5E5] py-24 w-full mt-16">
+        <div className="max-w-[1400px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Left Text */}
+          <div className="lg:col-span-4">
+            <h2 className="text-4xl md:text-5xl font-light text-[#404040] leading-tight text-left">
+              Stavíme na pevné důvěře a maximální spokojenosti našich klientů.
+            </h2>
+          </div>
+
+          <div className="lg:col-span-8 flex flex-col gap-8 overflow-hidden rounded-l-[32px] lg:rounded-l-none">
+            <div 
+              ref={carouselRef}
+              className="flex gap-6 overflow-x-auto pb-4 pl-4 cursor-grab active:cursor-grabbing [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] -ml-4"
+              onMouseEnter={() => setIsCarouselHovered(true)}
+              onMouseLeave={() => setIsCarouselHovered(false)}
+            >
+              {[
+                { title: "Rodinný dům na klíč", text: "Skvělá komunikace a precizní provedení. Náš nový dům předčil veškerá očekávání a termín byl dodržen na den přesně." },
+                { title: "Rekonstrukce bytu", text: "Ocenili jsme především dodržení rozpočtu a čistotu na stavbě. Výsledek je naprosto moderní a funkční." },
+                { title: "Komerční prostory", text: "Profesionální přístup od první architektonické studie až po finální kolaudaci. Spolupráci s tímto týmem vřele doporučujeme." },
+                { title: "Moderní dřevostavba", text: "Inovativní řešení a obrovský důraz na detail. Naše nové bydlení je nejen energeticky nenáročné, ale i designově čisté." },
+                { title: "Návrh interiéru", text: "Architekti ze Stolbau dokázali dokonale vystihnout náš vkus. Každý centimetr prostoru je nyní smysluplně využitý." },
+                { title: "Kompletní realizace", text: "Ušetřili nám spoustu starostí s úřady a povoleními. Spolehlivá firma, která opravdu ví, co dělá, a drží slovo." },
+                { title: "Luxusní vila", text: "Bezkonkurenční kvalita řemesla a prvotřídní materiály. Celá spolupráce byla radost od prvního nákresu do konce." }
+              ].map((t, i) => (
+                <div 
+                  key={i} 
+                  className="shrink-0 w-[85vw] sm:w-[320px] md:w-[400px] bg-[#333333] rounded-[32px] p-8 relative overflow-hidden group border border-white/5"
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                    e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                  }}
+                >
+                  {/* Spotlight Gradient Layer */}
+                  <div 
+                    className="pointer-events-none absolute -inset-px rounded-[32px] opacity-0 transition duration-300 group-hover:opacity-100"
+                    style={{ background: 'radial-gradient(600px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(255,255,255,0.06), transparent 40%)' }}
+                  />
+
+                  <div className="relative z-10 text-[#F5F5F5] h-full flex flex-col">
+                    <h3 className="font-bold text-2xl tracking-wide">{t.title}</h3>
+                    <div className="w-12 h-px bg-white/20 my-6"></div>
+                    <p className="text-sm md:text-base leading-relaxed opacity-80 font-light flex-1">
+                      {t.text}
+                    </p>
+                    
+                    {/* Top Right Icon */}
+                    <div className="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center transition-transform group-hover:bg-white/20 group-hover:scale-110">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* 9. FOOTER */}
+      <footer id="kontakt" className="pt-24 pb-12 px-6 border-t border-[#D9D9D9]">
+        <div className="max-w-[1400px] mx-auto flex flex-col lg:flex-row justify-between gap-12">
+          <div className="flex flex-col gap-4">
+            <div className="text-3xl font-bold tracking-widest text-[#404040]">STOLBAU</div>
+            <p className="opacity-70 max-w-xs font-medium">Spolehlivý partner pro vaše stavební projekty a inovativní architektonické návrhy.</p>
+          </div>
+          
+          <div className="flex flex-col sm:flex-row gap-16 lg:gap-32">
+            <div className="flex flex-col gap-4 font-medium">
+              <span className="font-bold text-xl mb-2 text-[#404040]">Služby</span>
+              <Link href="#sluzby" className="opacity-70 hover:opacity-100 transition-opacity">Komerční budovy</Link>
+              <Link href="#sluzby" className="opacity-70 hover:opacity-100 transition-opacity">Rodinné domy</Link>
+              <Link href="#sluzby" className="opacity-70 hover:opacity-100 transition-opacity">Dřevostavby</Link>
+              <Link href="#sluzby" className="opacity-70 hover:opacity-100 transition-opacity">Interiéry</Link>
+            </div>
+            <div className="flex flex-col gap-4 font-medium">
+              <span className="font-bold text-xl mb-2 text-[#404040]">O nás</span>
+              <Link href="#o-nas" className="opacity-70 hover:opacity-100 transition-opacity">Příběh STOLBAU</Link>
+              <Link href="#postup" className="opacity-70 hover:opacity-100 transition-opacity">Postup spolupráce</Link>
+              <Link href="#faq" className="opacity-70 hover:opacity-100 transition-opacity">FAQ</Link>
+              <Link href="#kontakt" className="opacity-70 hover:opacity-100 transition-opacity">Kontakt</Link>
+            </div>
+          </div>
+        </div>
+        <div className="max-w-[1400px] mx-auto mt-20 pt-8 border-t border-[#D9D9D9] flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="text-sm opacity-50 font-medium">
+            © {new Date().getFullYear()} STOLBAU. Všechna práva vyhrazena.
+          </div>
+          <div className="flex gap-6 text-sm font-bold opacity-70">
+            <Link href="#" className="hover:opacity-100 transition-opacity">Instagram</Link>
+            <Link href="#" className="hover:opacity-100 transition-opacity">LinkedIn</Link>
+          </div>
+        </div>
+      </footer>
+    </main>
+  );
+}
