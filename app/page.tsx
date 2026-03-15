@@ -227,13 +227,17 @@ export default function Page() {
 
       {/* 2. SLIDER HERO SECTION */}
       <motion.section
-        className="pt-16 md:pt-28 px-4 sm:px-6"
+        className="pt-8 md:pt-28 px-4 sm:px-6"
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-100px" }}
         transition={{ duration: 0.8, ease: "easeOut" }}
       >
-        <motion.div layout className="relative w-full max-w-[1400px] mx-auto h-auto min-h-[100svh] md:h-[calc(100vh-6rem)] md:min-h-[600px] max-h-none md:max-h-[900px] rounded-[28px] md:rounded-[40px] overflow-hidden mt-0 md:mt-4 bg-[#131313]">
+        <motion.div
+          layout
+          transition={{ layout: { duration: 0.45, type: "spring", bounce: 0.14 } }}
+          className="relative w-full max-w-[1400px] mx-auto h-auto min-h-[80svh] md:h-[calc(100vh-6rem)] md:min-h-[600px] max-h-none md:max-h-[900px] rounded-3xl md:rounded-[40px] overflow-hidden mt-16 md:mt-4 bg-[#131313]"
+        >
 
           {/* Background Images Stacked with True Crossfade and Ken Burns Effect */}
           {slides.map((slide, index) => {
@@ -263,9 +267,9 @@ export default function Page() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#131313] to-[#4C4C4C]/40 z-10 pointer-events-none"></div>
 
           {/* Main Hero Content (z-20) */}
-          <div className="relative z-20 flex flex-col justify-start md:justify-center items-start h-full p-5 sm:p-7 md:p-16 lg:p-24 pt-[4.5rem] sm:pt-20 md:pt-16 lg:pt-24 pb-4 md:pb-16 lg:pb-24 w-full text-left pointer-events-none">
+          <div className="relative z-20 flex flex-col justify-start md:justify-center items-start h-full min-h-[80svh] md:min-h-0 p-5 sm:p-7 md:p-16 lg:p-24 pt-6 sm:pt-8 md:pt-16 lg:pt-24 pb-12 sm:pb-16 md:pb-16 lg:pb-24 w-full text-left pointer-events-none">
 
-            <div className="w-full max-w-3xl pl-3 sm:pl-4 md:pl-8 border-l border-[#F5F5F5]/30">
+            <div className="w-full max-w-3xl pl-3 sm:pl-4 md:pl-8 border-l border-[#F5F5F5]/30 flex flex-col">
 
               {/* Smooth Text Crossfade Container */}
               <div className="relative w-full h-[260px] sm:h-[290px] md:h-[350px]">
@@ -287,9 +291,9 @@ export default function Page() {
                     </p>
 
                     {/* Glassmorphism CTA Button */}
-                    <Link href="#o-nas" className="group inline-flex items-center justify-between gap-4 sm:gap-6 px-1 py-1 pl-5 sm:pl-8 bg-white/20 backdrop-blur-sm border border-white/20 rounded-full hover:bg-white/30 transition-all shadow-lg text-[#F5F5F5]">
-                      <span className="font-light tracking-wide uppercase text-sm">zjistit více</span>
-                      <div className="w-12 h-12 bg-[#D9D9D9] rounded-full flex items-center justify-center text-[#404040] group-hover:scale-105 transition-transform">
+                    <Link href="#o-nas" className="group inline-flex items-center justify-between gap-3 sm:gap-6 px-1 py-1 pl-4 sm:pl-8 bg-white/20 backdrop-blur-sm border border-white/20 rounded-full hover:bg-white/30 transition-all shadow-lg text-[#F5F5F5]">
+                      <span className="font-light tracking-wide uppercase text-[11px] sm:text-sm">zjistit více</span>
+                      <div className="w-9 h-9 sm:w-12 sm:h-12 bg-[#D9D9D9] rounded-full flex items-center justify-center text-[#404040] group-hover:scale-105 transition-transform">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></svg>
                       </div>
                     </Link>
@@ -297,53 +301,53 @@ export default function Page() {
                 ))}
               </div>
 
-            </div>
+              <div className="md:hidden mt-4 w-full max-w-sm pointer-events-auto">
+                <div className="flex flex-col gap-y-3">
+                  {menuSections.map((section) => {
+                    const isOpen = mobileOpenMenu === section.title;
 
-            <div className="md:hidden mt-4 w-full max-w-sm pointer-events-auto">
-              <div className="flex flex-col gap-y-3">
-                {menuSections.map((section) => {
-                  const isOpen = mobileOpenMenu === section.title;
-
-                  return (
-                    <motion.div
-                      layout
-                      key={section.title}
-                      className="rounded-2xl border border-white/12 bg-white/6 backdrop-blur-[6px] overflow-hidden"
-                    >
-                      <button
-                        type="button"
-                        className="w-full flex items-center justify-between px-3 py-3 text-left text-[#F5F5F5]"
-                        onClick={() => setMobileOpenMenu(isOpen ? null : section.title)}
+                    return (
+                      <motion.div
+                        layout
+                        transition={{ layout: { duration: 0.35, type: "spring", bounce: 0.12 } }}
+                        key={section.title}
+                        className="rounded-2xl border border-white/12 bg-white/6 backdrop-blur-[6px] overflow-hidden"
                       >
-                        <span className="text-xs uppercase tracking-[0.28em] font-light">{section.title}</span>
-                        <span className={`text-xs leading-none transition-transform duration-300 ${isOpen ? "rotate-45" : "rotate-0"}`}>+</span>
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {isOpen ? (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: "easeOut" }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-3 pb-3 flex flex-col gap-1.5 items-start">
-                              {section.links.map((link) => (
-                                <Link
-                                  key={link}
-                                  href="#"
-                                  className="text-[#F5F5F5]/78 text-xs font-light italic tracking-[0.08em] hover:opacity-70 transition-opacity"
-                                >
-                                  {link}
-                                </Link>
-                              ))}
-                            </div>
-                          </motion.div>
-                        ) : null}
-                      </AnimatePresence>
-                    </motion.div>
-                  );
-                })}
+                        <button
+                          type="button"
+                          className="w-full flex items-center justify-between px-3 py-3 text-left text-[#F5F5F5]"
+                          onClick={() => setMobileOpenMenu(isOpen ? null : section.title)}
+                        >
+                          <span className="text-xs uppercase tracking-[0.28em] font-light">{section.title}</span>
+                          <span className={`text-xs leading-none transition-transform duration-300 ${isOpen ? "rotate-45" : "rotate-0"}`}>+</span>
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {isOpen ? (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.3, ease: "easeOut" }}
+                              className="overflow-hidden"
+                            >
+                              <div className="px-3 pb-3 flex flex-col gap-1.5 items-start">
+                                {section.links.map((link) => (
+                                  <Link
+                                    key={link}
+                                    href="#"
+                                    className="text-[#F5F5F5]/78 text-xs font-light italic tracking-[0.08em] hover:opacity-70 transition-opacity"
+                                  >
+                                    {link}
+                                  </Link>
+                                ))}
+                              </div>
+                            </motion.div>
+                          ) : null}
+                        </AnimatePresence>
+                      </motion.div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
